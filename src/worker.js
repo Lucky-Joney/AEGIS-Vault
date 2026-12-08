@@ -1,0 +1,2 @@
+import {ready,seal,openVault} from './core.js';
+self.onmessage=async e=>{const {id,op,data,password,profile}=e.data;try{if(op==='ready'){await ready();self.postMessage({id,ok:true});return;}let result;try{if(op==='seal')result=await seal(data,password,profile);else if(op==='open')result=await openVault(data,password);else throw Error('無效操作');self.postMessage({id,ok:true,result},[result.buffer]);}finally{data?.fill(0);}}catch(err){self.postMessage({id,ok:false,error:err?.message||'加密核心處理失敗'});}};

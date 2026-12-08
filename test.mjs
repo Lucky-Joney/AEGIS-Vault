@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {ready,seal,openVault} from './src/core.js';
+const p='Test password for AEGIS';const m=new TextEncoder().encode('AEGIS mobile test');
+const fixture=Uint8Array.from(Buffer.from('414547495330322101000102030405060708090a0b0c0d0e0f000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1ff3c0f7d009e661588b0f7c04cb87e63b9a3504730d9307593b89f9496d1a024b59aad8d843a5ad0f549b2d7650641c891f','hex'));
+test('native libsodium interoperability',async()=>{await ready();assert.deepEqual(await openVault(fixture,p),m)});
+test('both profiles, random nonces, integrity, wrong password and rejected headers',async()=>{for(const profile of [1,2]){const a=await seal(m,p,profile);assert.deepEqual(await openVault(a,p),m);assert.equal(a.length,m.length+89);assert.equal(a[8],profile);assert.notDeepEqual(await seal(m,p,profile),a);await assert.rejects(openVault(a,'incorrect password'));for(const i of [9,25,57,a.length-1]){const t=a.slice();t[i]^=1;await assert.rejects(openVault(t,p));}const t=a.slice();t[8]=255;await assert.rejects(openVault(t,p));}});
