@@ -12,4 +12,4 @@ let html=(await readFile('src/index.html','utf8')).replace('__WORKER__',worker);
 for(const tag of ['script','style']){const content=html.match(new RegExp('<'+tag+'>([\\s\\S]*?)</'+tag+'>'))[1];html=html.replace(new RegExp(tag+"-src 'sha256-[^']+'"),tag+"-src 'sha256-"+sri(content)+"'")}
 await writeFile('dist/index.html',html);assets.push(worker,'index.html');
 const map={};for(const name of assets)map[name]=hash(await readFile('dist/'+name));
-const template=await readFile('src/sw.js','utf8');const release='2.1.1-'+hash(JSON.stringify(map)+template).slice(0,24);await writeFile('dist/sw.js',template.replace('__RELEASE__',release).replace('__ASSETS__',JSON.stringify(map)));console.log('Release',release);
+const template=await readFile('src/sw.js','utf8');const release='2.2.0-'+hash(JSON.stringify(map)+template).slice(0,24);await writeFile('dist/sw.js',template.replace('__RELEASE__',release).replace('__ASSETS__',JSON.stringify(map)));console.log('Release',release);

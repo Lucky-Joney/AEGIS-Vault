@@ -1,22 +1,22 @@
-# AEGIS Vault 2.1.1 Hardened — Mobile 測試原始碼
+# AEGIS Vault 2.2.0 Hardened — Mobile 測試原始碼
 
-以 V2.0 原始碼為基礎。保留 V1.1 AES-GCM 及 V2.0 AEGIS-256 密文解密；新資料一律 AEGIS-256。未經獨立安全審計，勿以唯一副本或敏感資料測試。
+以 V2.1.1 原始碼為基礎。保留 V1.1 AES-GCM 及 V2.0 AEGIS-256 密文解密；新資料一律 AEGIS-256。未經獨立安全審計，勿以唯一副本或敏感資料測試。
 
 ## 安全配置
 - Profile 1: Argon2id 64 MiB / 3 次（行動相容）。
 - Profile 2: Argon2id 128 MiB / 4 次（預設）。
 - Profile 3: Argon2id 256 MiB / 6 次（高記憶體需求）。
-- Profile 4: Argon2id 512 MiB / 8 次（實驗性，可能使手機頁面崩潰）。
+- Profile 4: Argon2id 512 MiB / 8 次（極限強度，依裝置實際可用記憶體運行）。
 - Profile 128: 256-bit 直接隨機金鑰；格式 AEGISKEY1: + 43 字元無 padding 的 canonical Base64URL，須單獨安全備份。此模式不使用 Argon2id，安全性依賴金鑰確實是 32 bytes 安全亂數。不可使用自製的低熵金鑰。無密碼復原機制。
 
-AEGIS02! header 維持 57 bytes (magic 8, profile 1, random salt 16, random nonce 32)，完整 header 作為 AAD，32-byte tag。Profile 128 的 salt 不參與金鑰衍生。V2.0 無法解密新增的 profile 3/4/128；profile 1/2 保持格式相容。所有配置固定列舉，禁止自動降級；高記憶體解密需確認。Argon2id 使用 Libsodium API 的並行度設定，而非完全照搬 RFC 9106。單檔仍為 50 MiB，不是串流加密。
+AEGIS02! header 維持 57 bytes (magic 8, profile 1, random salt 16, random nonce 32)，完整 header 作為 AAD，32-byte tag。Profile 128 的 salt 不參與金鑰衍生。V2.0 無法解密新增的 profile 3/4/128；profile 1/2 保持格式相容。所有配置固定列舉，禁止自動降級；256/512 MiB 加密及解密不再顯示高記憶體確認彈窗；實際錯誤仍會顯示。Argon2id 使用 Libsodium API 的並行度設定，而非完全照搬 RFC 9106。單檔仍為 50 MiB；每批最多 10 個檔案、合計 100 MiB，各檔獨立加密，不是串流加密。
 
-## 直接更新原儲存庫（V2.0 → V2.1.1）
+## 直接更新原儲存庫（V2.1.1 → V2.2.0）
 1. 備份目前程式碼、加密檔案、密碼及金鑰。不要刪除舊 App 或儲存庫。
-2. 解壓縮本 ZIP，將其中的 `src/`、`build.mjs`、`package.json`、`test.mjs`、`verify-build.mjs`、`README.md` 上傳至現有儲存庫 main 根目錄，覆蓋同名檔案。保留目錄結構，不要多包一層資料夾。
+2. 解壓縮本 ZIP，將其中的 `src/`、`build.mjs`、`package.json`、`test.mjs`、`test-ui.mjs`、`verify-build.mjs`、`README.md` 上傳至現有儲存庫 main 根目錄，覆蓋同名檔案。保留目錄結構，不要多包一層資料夾。
 3. 必須同步覆蓋 `.github/workflows/pages.yml`，可直接在 GitHub 網頁編輯舊檔並貼上本包內容。建議將 workflow 最後提交，避免部分更新的中間狀態被建置。若前一批提交的建置失敗，最終完整提交會再執行。
-4. Settings → Pages → Source 保持 GitHub Actions，不需要新儲存庫或新網址。Actions → Build and deploy AEGIS Vault V2.1.1，確認測試、建置、完整性檢查與部署全部成功。
-5. 使用原本網址。首次從 V2.0 更新時，舊 Service Worker 可能還在控制頁面：先備份工作區，關閉全部舊分頁及主畫面 App，再重新開啟。如仍不更新，清除該站網站資料前務必備份；之後新版有「檢查更新」。
+4. Settings → Pages → Source 保持 GitHub Actions，不需要新儲存庫或新網址。Actions → Build and deploy AEGIS Vault V2.2.0，確認測試、建置、完整性檢查與部署全部成功。
+5. 使用原本網址。從舊版更新時，舊 Service Worker 可能還在控制頁面：先備份工作區，關閉全部舊分頁及主畫面 App，再重新開啟。如仍不更新，清除該站網站資料前務必備份；之後新版有「檢查更新」。
 6. Android 使用 Chrome 一般分頁，按頁面底部「安裝／加入主畫面」。若瀏覽器發出安裝事件則顯示原生安裝提示，否則顯示手動操作指引。也可直接使用 Chrome ⋮ 選單的安裝應用程式／安裝與建立捷徑。iPhone 使用 Safari 分享 → 加入主畫面。無法保證所有 Android 裝置均可安裝為獨立 App。
 7. 測試新舊格式、錯誤金鑰、竄改、兩種手機瀏覽器、離線冷啟動與更新；尚未通過實機測試前保留原始資料。
 
@@ -28,5 +28,12 @@ AEGIS02! header 維持 57 bytes (magic 8, profile 1, random salt 16, random nonc
 - 手動檢查更新、更新提示，不強制重新載入而丟失資料；關閉或清除時可取消進行中的 worker 運算。記憶體清理僅盡力，無法保證 JS 字串、瀏覽器、系統鍵盤、剪貼簿和 Blob 的安全抹除。
 - 安全配置和金鑰模式選項、密碼長度提示（不估計真實熵）。保持原手機介面。
 
+## V2.2.0 更新
+- 移除 512 MiB 實驗性標籤；256/512 MiB 加密與解密都不再顯示記憶體確認彈窗。原有金鑰備份及有未儲存資料時的更新確認仍保留。密碼錯誤或記憶體不足仍顯示錯誤，不會自動降低安全配置。
+- 批量檔案加解密：同一組密碼或金鑰逐個處理，個別檔案保持既有 AEGIS02! 封包；加密檔名使用 96-bit 隨機識別字，原始檔名在密文內。每個成功的檔案均可獨立儲存／分享，個別失敗不影響已成功的結果。最多 10 個、合計 100 MiB，單檔 50 MiB（解密容許封包額外開銷）。沒有把不同檔案打包為一個封包，也沒有加入大型檔案串流格式。
+- 可轉移的 ArrayBuffer 傳遞至 Web Worker，減少跨執行緒複製。工作區清除後取消尚未完成的作業；避免舊工作回應覆蓋新工作。瀏覽器的記憶體消耗仍取決於 WASM、Blob 和系統；保留原始檔案。
+- GitHub Actions 的直接引用固定到 V2.1.1 成功構建日誌中的 commit SHA，建置 job 只讀、部署 job 才有 Pages 和 OIDC 寫入權限，checkout 不保留 token。此措施不是完整供應鏈審計，依賴 lockfile 尚未建立，間接 Action 引用仍需審查。
+- 加入 test-ui.mjs，使用模擬 Worker 驗證批次 UI、容量限制、取消與錯誤處理、512 MiB 無確認彈窗。它不驗證真正的密碼學或瀏覽器行為。
+
 ## 驗證狀態
-已產生並核對原生 Libsodium 的固定測試向量，JS 靜態語法檢查。npm 依賴未能下載，尚未跑 V2.1 真正的 WASM 測試、建置及 iOS/Android 實機測試。256/512 MiB 只是待驗證配置。大型檔案串流、硬體金鑰儲存、獨立發布簽章及安全審計未完成。
+V2.1.1 已在 GitHub Actions 完成建置及密碼學自動化測試；V2.2.0 保持 core.js 不變。V2.2.0 本機 JavaScript 語法檢查及 6 項模擬 UI 測試通過。npm registry DNS 連線失敗，V2.2.0 完整 WASM 測試、建置和手機實機測試須由 CI 與使用者驗證。尚未發布到原儲存庫。512 MiB 已由使用者確認可在其裝置運行，其他裝置及大檔案批量運行未驗證。大型檔案串流、依賴鎖定、獨立簽章及安全審計未完成。
