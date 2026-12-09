@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {createHash} from 'node:crypto';
 const hash=(v,enc='hex')=>createHash('sha256').update(v).digest(enc);
 const html=await readFile('dist/index.html','utf8'),sw=await readFile('dist/sw.js','utf8');
-assert.match(html,/2\.2\.0 Hardened/);assert.doesNotMatch(html,/__WORKER__/);assert.doesNotMatch(sw,/__ASSETS__|__RELEASE__/);
+assert.match(html,/2\.2\.1 Hardened/);assert.doesNotMatch(html,/__WORKER__/);assert.doesNotMatch(sw,/__ASSETS__|__RELEASE__/);
 for(const tag of ['script','style']){const content=html.match(new RegExp('<'+tag+'>([\\s\\S]*?)</'+tag+'>'))[1];assert.ok(html.includes(tag+"-src 'sha256-"+hash(content,'base64')+"'"));}
 const assets=JSON.parse(sw.match(/ASSETS=(\{[^\n]+\});/)[1]);for(const [file,expected] of Object.entries(assets)){assert.equal(hash(await readFile('dist/'+file)),expected);if(file.startsWith('worker-')){assert.equal(file,'worker-'+expected.slice(0,24)+'.js');assert.ok(html.includes('./'+file))}}assert.equal(Object.keys(assets).length,6);console.log('Build integrity and CSP checks passed');
 
