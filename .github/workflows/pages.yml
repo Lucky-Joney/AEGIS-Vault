@@ -1,4 +1,4 @@
-name: Build and deploy AEGIS Vault V2.2.0
+name: Build and deploy AEGIS Vault V2.2.1
 on:
   push:
     branches: [main]
