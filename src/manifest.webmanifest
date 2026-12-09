@@ -21,5 +21,7 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "description": "離線本機文字與檔案加密工具，採用 AEGIS-256 與 Argon2id。",
+  "prefer_related_applications": false
 }

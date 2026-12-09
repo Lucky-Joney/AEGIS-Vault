@@ -1,1 +1,17 @@
-{"name":"aegis-vault-mobile","version":"2.0.0","private":true,"type":"module","scripts":{"test":"node --test test.mjs","build":"node build.mjs"},"dependencies":{"libsodium-wrappers-sumo":"0.8.4","libsodium-sumo":"0.8.4"},"devDependencies":{"esbuild":"0.25.12"}}
+{
+  "name": "aegis-vault-mobile",
+  "version": "2.1.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test.mjs",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "libsodium-wrappers-sumo": "0.8.4",
+    "libsodium-sumo": "0.8.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {createHash} from 'node:crypto';
+const hash=(v,enc='hex')=>createHash('sha256').update(v).digest(enc);
+const html=await readFile('dist/index.html','utf8'),sw=await readFile('dist/sw.js','utf8');
+assert.match(html,/2\.1\.1 Hardened/);assert.doesNotMatch(html,/__WORKER__/);assert.doesNotMatch(sw,/__ASSETS__|__RELEASE__/);
+for(const tag of ['script','style']){const content=html.match(new RegExp('<'+tag+'>([\\s\\S]*?)</'+tag+'>'))[1];assert.ok(html.includes(tag+"-src 'sha256-"+hash(content,'base64')+"'"));}
+const assets=JSON.parse(sw.match(/ASSETS=(\{[^\n]+\});/)[1]);for(const [file,expected] of Object.entries(assets)){assert.equal(hash(await readFile('dist/'+file)),expected);if(file.startsWith('worker-')){assert.equal(file,'worker-'+expected.slice(0,24)+'.js');assert.ok(html.includes('./'+file))}}assert.equal(Object.keys(assets).length,6);console.log('Build integrity and CSP checks passed');
+
+const manifest=JSON.parse(await readFile('dist/manifest.webmanifest','utf8'));assert.equal(manifest.id,'./');assert.equal(manifest.start_url,'./');assert.equal(manifest.scope,'./');assert.equal(manifest.display,'standalone');assert.equal(manifest.prefer_related_applications,false);for(const size of ['192','512']){const icon=manifest.icons.find(i=>i.sizes===size+'x'+size);assert.ok(icon);const png=await readFile('dist/'+icon.src);assert.equal(png.readUInt32BE(16),Number(size));assert.equal(png.readUInt32BE(20),Number(size));}assert.match(html,/beforeinstallprompt/);assert.match(html,/安裝／加入主畫面/);console.log('Install manifest and UI checks passed');
