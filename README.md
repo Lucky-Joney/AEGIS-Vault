@@ -1,3 +1,30 @@
+# AEGIS Vault 2.3.0 — Preferences & UI
+
+以原倉庫 `main` 已成功部署的 V2.2.3（`bdb5a94bbd264d836cc0c8fe09cd47e160a42695`）為基礎。本版只實作使用偏好及介面動畫，不變更加密核心、封包、檔案限制、離線策略或 GitHub Actions 部署流程。
+
+## 新功能
+- 設定 → 使用偏好 → 記住加密強度：預設開啟，保存上次選擇的 profile（64/128/256/512 MiB 或隨機金鑰模式）。關閉後不再保存，下一次開啟恢復預設 128 MiB / 4 次；不影響本次所選配置。若儲存不可用或偏好不合法，採用預設，不會自動降低正在執行的加密配置。
+- 主題：跟隨系統（預設）、淺色、深色；立即生效並保存非敏感偏好。系統色彩變化時自動更新跟隨系統模式。iOS 系統狀態列的實際呈現仍取決於系統及 PWA。
+- 語言：繁體中文（原預設）、简体中文、English。介面標籤、加解密狀態、內建錯誤、系統分享及安裝指引均已本地化；瀏覽器或作業系統自行顯示的提示、檔案名稱、原始文字及密文不會被翻譯。切換語言不重新載入頁面。
+- 動畫：實際切換加密、解密、設定或文字／檔案時，以 180 ms 輕量淡入及位移過渡。重複點擊當前模組不觸發動畫或重置。尊重系統減少動態效果設定，保留固定頂部及隱藏捲動條。
+- 不持久化密碼、金鑰、原始文字、密文或檔案。新增本機儲存鍵僅 `aegis.ui.language`、`aegis.ui.theme`、`aegis.ui.rememberProfile`、`aegis.ui.profile`；既有 `aegis.autoClear` 偏好不變。記住密碼仍為單次頁面記憶體模式，預設關閉。
+- AEGIS-256、Argon2id、全部 profile、舊 AEGIS1:/AEGIS2: 與無前綴密文相容、純 Base64 文字輸出及直接解密保留。512 MiB 不加實驗標記或事前記憶體確認，不會自動降級。密鑰備份及未儲存資料更新確認仍保留。
+
+## V2.2.3 → V2.3.0 增量更新（本次請以此節為準）
+1. 備份原始資料、密碼、金鑰與現有程式碼。
+2. 解壓 `AEGIS-Vault-V2.3.0-Incremental.zip`，依原路徑覆蓋 `src/index.html`、`build.mjs`、`package.json`、`test-ui.mjs`、`verify-build.mjs`、`README.md`。不要多包一層資料夾；不需要刪除任何檔案。
+3. **不要更新 `.github/workflows/pages.yml`。** 目前 Actions 工作流程名稱仍可顯示 V2.2.1，實際版本由原始碼及構建腳本決定。`src/core.js`、`src/worker.js`、`src/sw.js`、`src/manifest.webmanifest`、三個圖示及 `test.mjs` 均不需更新。
+4. 保持原 GitHub Pages Source = GitHub Actions，確認最新提交的 `npm test`、`npm run build`、`node verify-build.mjs` 及 deploy 成功。原網址 https://lucky-joney.github.io/AEGIS-Vault/ 不變。
+5. 備份工作區後開啟設定 → 檢查更新；載入新版，確認版本為 2.3.0。測試三種語言、三種主題、重開後安全配置偏好、文字加解密及舊密文相容。
+
+## 驗證狀態
+- 本機 Node 模擬 UI 測試 20 項全部通過（原 15 項及新增 5 項偏好、隱私、翻譯及動畫測試）。
+- Chromium 離線 DOM 模擬測試在 320、390、412、1280 像素寬度通過，包含主題、語言、偏好恢復、固定標題、無水平溢出、模擬加解密操作。使用模擬 Worker 與本機儲存，不是真實密碼學運算、PWA 重新載入或部署測試。
+- npm registry DNS 不可用，本次完整 Libsodium/WASM 加密測試、正式 build 與 verify-build 需由 GitHub Actions 完成；iOS、Android 實機、獨立安全審計尚未進行。請勿使用唯一副本測試。
+
+## 歷史版本紀錄（僅供參考）
+以下歷史說明包含當時的發布步驟及測試狀態，**不適用於 V2.3.0 增量更新**；本次只按上方更新清單操作，無需改動 pages.yml。
+
 # AEGIS Vault 2.2.1 — Mobile UI 介面迭代
 
 本版以 V2.2.0 為基礎，只調整介面與設定，不加入新的加密功能。不改動 core.js、worker.js、密文格式或安全等級。512 MiB / 8 次保留，不加實驗標籤或記憶體確認彈窗。原網址、原 PWA manifest ID 及原儲存庫均不變。
