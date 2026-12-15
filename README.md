@@ -1,3 +1,31 @@
+# AEGIS Vault V2.4.0 — 後量子與密碼生成器候選版
+
+**先完成 GitHub Actions 真實加密測試與依賴鎖定，再部署。此 ZIP 不包含已驗證的 package-lock.json，也未經獨立安全審計。** 原有 V2.3.0 網站與資料保留；不使用真實敏感資料測試新模式。
+
+## 功能
+- 新增獨立的「後量子混合 · ML-KEM-1024 + X25519」公鑰模式（profile 129），仍用 AEGIS-256 加密內容，原密碼/Argon2id 與直接 256-bit 隨機金鑰模式不變。使用 noble-post-quantum 0.7.1 的 createKitchenSink 組合器、ML-KEM-1024、X25519、SHAKE256 及 HKDF-SHA256；這是本專案獨立封包，不是標準 X-Wing，也不代表 FIPS 驗證或安全審計通過。ML-KEM 本身為 NIST FIPS 203 規格。請核對收件者公鑰來源，未提供寄件者簽章或身份認證。
+- 在加密強度選擇後量子模式，輸入對方的完整 AEGISPQPK1 公鑰或產生一對新金鑰。私鑰 AEGISPQSK1 是 32-byte 混合 KEM 種子，須安全備份且不得分享；只分享公鑰。私鑰丟失無法恢復。生成私鑰預設遮蔽，不會寫入 localStorage，離開目前頁面/模式、改變配置或清除工作區即清除生成欄。解密時輸入相應私鑰，不需另輸入 Nonce。記住密碼設定原有的會話行為仍然有效；不能將清除介面視為系統層安全抹除。
+- 加密與解密支援文字及原有批量檔案。新格式 AEGIS03! 的 header 是 magic 8 bytes + 隨機 nonce 32 bytes + 混合 KEM 封裝 1600 bytes；完整 header 作為 AEGIS-256 AAD，tag 32 bytes。文字外層仍為純 Base64。原有 AEGIS01!/AEGIS02! 不改；舊版不能解開新格式。新增格式尚待真實密碼學測試，不保證與外部工具互通。
+- 進階密碼生成器：16–128 字元、大小寫/數字/特殊符號可選，使用 crypto.getRandomValues 與 rejection sampling 消除字元取樣偏差，保證選中的各類字元至少出現一次。原一鍵 32-byte 隨機密碼和 RAW 金鑰不變。新密碼只填入當前工作區，無永久保存。短密碼或很小的字元集不具備 256-bit 熵。
+- 保留三語言、三主題、偏好記憶、動畫、512 MiB 無事前運算確認、歷史密文解密、檔案限制與原網址。
+
+## 本次必須先更新部署流程（僅一次）
+本地環境 DNS 無法解析 registry.npmjs.org，因此不能可靠生成或驗證 package-lock.json。不要使用手工編造的鎖文件。
+1. **先**在原倉庫覆蓋 `.github/workflows/pages.yml`，再上傳其他修改/新增檔案；避免舊 workflow 使用未鎖定依賴直接發布候選版。保留 Pages Source = GitHub Actions。
+2. 上傳 `src/index.html`, `src/worker.js`, `src/pq.js`, `package.json`, `build.mjs`, `verify-build.mjs`, `test-ui.mjs`, `test-pq.mjs`, `README.md` 到原路徑，不必刪除任何檔案。待最後一次提交的 Actions run 完成。
+3. workflow 在沒有已提交 lockfile 時，以官方 npm registry 生成真實候選 `package-lock.json`，檢查 direct versions / registry URL / SHA-512 integrity，執行 `npm ci --ignore-scripts`、舊密碼學測試、UI 模擬、新混合密碼學測試、build、完整性驗證。全部通過才匯出 `dependency-lock-2.4.0` artifact。此 run 的 deploy 應為 skipped，故舊站保留。
+4. 下載最新完整 V2.4.0 run 的 `dependency-lock-2.4.0` artifact，審查其中 package-lock.json（版本、來源、完整性及依賴樹），只把該 JSON 上傳到根目錄。下次 workflow 自動使用 npm ci，測試及完整性檢查通過後才發布。不要上傳舊版 lock artifact；不需要再修改 pages.yml。
+5. 正式部署後於設定→檢查更新，確認 2.4.0。先用無敏感內容測試原格式、後量子文字/檔案、公私鑰錯誤、iPhone/Android 離線重啟等。保留原始資料與密碼備份。
+
+後續常規版本只需同步 package.json 與 package-lock.json 根版本；依賴變動時重新生成及審查鎖文件。workflow 保留通用名稱，不需因版本號修改。SHA-512 完整性及 lockfile 能固定下載物，但不等於第三方審計、可復現構建或簽名發布。
+
+## 測試狀態
+本地 25 項 Node 模擬 UI 測試通過（包含舊版 20 項）；新增 crypto 真實測試 `test-pq.mjs` 包含隨機封包、往返、錯誤私鑰、竄改及非法公鑰檢查，尚未執行，原因為 npm 連線不可用。完整 WASM build、鎖文件生成、依賴驗證、瀏覽器本機檔案測試因管理策略被阻擋；手機實機測試、實際 GitHub Actions/部署及獨立審計均未完成。候選版不得宣稱安全驗證完成。
+
+---
+
+## 歷史說明（以下為 V2.3.0 及以前版本記錄，部署步驟以本頁最上方 V2.4.0 為準）
+
 # AEGIS Vault 2.3.0 — Preferences & UI
 
 以原倉庫 `main` 已成功部署的 V2.2.3（`bdb5a94bbd264d836cc0c8fe09cd47e160a42695`）為基礎。本版只實作使用偏好及介面動畫，不變更加密核心、封包、檔案限制、離線策略或 GitHub Actions 部署流程。
